@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  
+  <url>
+    <loc>https://pinealeclassic.com/articoli/teatro-massimo-palermo-matheuz-direttore-scelto-dall-orchestra/</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Pineale Classic</news:name>
+        <news:language>it</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-04T00:40:00.000Z</news:publication_date>
+      <news:title>Quando è l&#39;orchestra a scegliere: Diego Matheuz al Teatro Massimo di Palermo</news:title>
+    </news:news>
+  </url>
+  
+  <url>
+    <loc>https://pinealeclassic.com/articoli/concerto-dal-vivo-o-in-streaming-che-cosa-dice-la-scienza/</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Pineale Classic</news:name>
+        <news:language>it</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-04T00:35:00.000Z</news:publication_date>
+      <news:title>Dal vivo o in streaming: che cosa rivelano i cuori e i cervelli del pubblico negli studi del 2026</news:title>
+    </news:news>
+  </url>
+  
+</urlset>
