@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  
+  <url>
+    <loc>https://pinealeclassic.com/articoli/sollima-orchestra-del-mare-senza-titolo-auditorium-milano/</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Pineale Classic</news:name>
+        <news:language>it</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-12T11:45:00.000Z</news:publication_date>
+      <news:title>Sollima scrive per gli strumenti nati dalle barche dei migranti: a Milano la prima di Senza titolo</news:title>
+    </news:news>
+  </url>
+  
+  <url>
+    <loc>https://pinealeclassic.com/articoli/corelli-concerto-grosso-op-6-n-8-fatto-per-la-notte-di-natale/</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Pineale Classic</news:name>
+        <news:language>it</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-12T11:40:00.000Z</news:publication_date>
+      <news:title>Corelli e il Concerto «fatto per la notte di Natale»: la storia di una Pastorale che si poteva non suonare</news:title>
+    </news:news>
+  </url>
+  
+</urlset>

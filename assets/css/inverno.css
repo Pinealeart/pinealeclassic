@@ -1,0 +1,46 @@
+/**
+ * EDIZIONE D'INVERNO — veste di stagione della home (dicembre–gennaio)
+ * Neve leggera con losanghe d'oro (copertina e piè di pagina), fiocco e pulsante per fermare la neve nella riga della data.
+ * Tutto è disegnato da assets/js/inverno.js; qui solo l'aspetto.
+ */
+
+/* ── Fiocco e pulsante nella riga della data ───────────────────────────────────────── */
+.inv-bollo { display: inline-flex; align-items: center; gap: 0.7em; margin-left: 1.4em; color: var(--gold-text); }
+.inv-bollo::before { content: ""; width: 1px; height: 12px; background: var(--line); margin-right: 0.3em; }
+.inv-fiocco { flex: none; color: var(--gold); }
+.inv-neve {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink-3);
+  background: none; border: 1px solid var(--line-soft); border-radius: 999px;
+  padding: 4px 10px 4px 8px; cursor: pointer;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.inv-neve:hover { color: var(--ink); border-color: var(--line); }
+.inv-neve:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.inv-neve svg { flex: none; }
+.inv-neve .inv-ic-on, .inv-neve[aria-pressed="false"] .inv-ic-off { display: none; }
+.inv-neve[aria-pressed="false"] .inv-ic-on { display: block; }
+
+@media (max-width: 720px) {
+  .dateline:has(.inv-bollo) { justify-content: space-between; }
+  .inv-bollo { margin-left: 0; gap: 0.5em; }
+  .inv-bollo::before { display: none; }
+  .inv-neve { padding: 5px; border-radius: 50%; }
+  .inv-neve-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ── Capodanno: un velo di luce calda in alto sulla copertina e nel piè di pagina ── */
+.inv--capodanno::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(240, 200, 110, 0.22), transparent 70%),
+    radial-gradient(40% 50% at 85% 100%, rgba(240, 200, 110, 0.12), transparent 70%);
+}
+
+/* ── Piè di pagina: la neve passa dietro ai link ───────────────────────── */
+.foot.inv-scena .neve { z-index: 0; }
+.foot.inv-scena > :not(.neve) { position: relative; z-index: 1; }
+
+/* ── Neve ──────────────────────────────────────────────────────────────── */
+.neve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; transition: opacity 1.2s var(--ease); }
+.neve.is-ferma { opacity: 0; }
