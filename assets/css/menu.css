@@ -1,0 +1,322 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   menu.css — Testata e menu del telefono (5 dic 2026)
+   Due lettori su tre arrivano dal telefono: dalla testata, con un tocco,
+   si raggiunge ogni sezione. Lente a sinistra, marchio al centro, «Menu» a destra;
+   il menu è un foglio a tutto schermo (partials/menu.njk, assets/js/menu.js).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Pulsanti della testata: solo telefono ──────────────────────────────── */
+.mast-btn { display: none; }
+
+@media (max-width: 720px) {
+  .mast-btn {
+    position: absolute; top: 50%; z-index: 2;
+    display: grid; place-items: center;
+    width: 44px; height: 44px; margin-top: -22px;
+    padding: 0; border: 0; border-radius: 50%; background: none;
+    color: var(--ink); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .mast-btn:active { background: var(--line-soft); transform: scale(0.94); }
+  .mast-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+  .mast-btn--cerca { left: calc(var(--gutter) - 12px); }
+  .mast-btn--menu { right: calc(var(--gutter) - 12px); }
+  .mast-btn--cerca[aria-current="page"] { color: var(--accent); }
+
+  /* Due filetti, il secondo più corto e d'oro: la firma del marchio */
+  .mast-menu-ic { display: grid; gap: 6px; width: 22px; }
+  .mast-menu-ic i { display: block; height: 1.5px; border-radius: 1px; background: currentColor; transition: width 0.3s var(--ease); }
+  .mast-menu-ic i + i { width: 14px; justify-self: end; background: var(--gold); }
+  .mast-btn--menu:active .mast-menu-ic i + i { width: 22px; }
+
+  /* Il motto con i filetti non deve finire sotto i pulsanti */
+  .brand-tag::before, .brand-tag::after { display: none; }
+
+  /* La lente è nella testata: nella riga resta posto per le sezioni */
+  .nav-search { display: none; }
+
+  /* Riga delle sezioni: tutte le voci in vista, su due righe centrate come la testata
+     di un quotidiano. Niente da scorrere di lato: ogni sezione è a un tocco. */
+  .mast .nav-list {
+    flex-wrap: wrap; justify-content: center; align-content: center;
+    gap: 0; height: auto; padding: 4px calc(var(--gutter) - 8px) 6px;
+    overflow: visible; scroll-snap-type: none;
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+  .mast .nav-list li { scroll-snap-align: none; }
+  .mast .nav-list a {
+    height: 36px; padding: 0 8px; gap: 5px;
+    font-size: 0.66rem; letter-spacing: 0.12em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mast .nav-list a::after { left: 8px; right: 8px; bottom: 7px; }
+  .mast .nav-list a:active { color: var(--accent); }
+  .mast .nav-prog-ic { width: 10px; height: 10px; }
+  .nav-l { display: none; }
+  .nav-list .nav-nuovo {
+    width: 5px; height: 5px; padding: 0; margin: -9px 0 0 -1px;
+    font-size: 0; border-radius: 50%;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #ff9c80 22%, transparent);
+  }
+
+  /* Testata fissa: la pagina le riserva sotto uno spazio che non cambia mai altezza
+     (--mast-h, misurato da menu.js). Così, quando si compatta scorrendo, la pagina
+     non si accorcia e non rimbalza: prima il browser compensava e la testata tremava. */
+  .mast { position: fixed; top: 0; left: 0; right: 0; }
+  html:not(.pc-banda) body { padding-top: var(--mast-h, 233px); }
+}
+
+/* ── Riga delle sezioni: sfumature solo dove c'è altro da scorrere ──────── */
+@media (min-width: 721px) and (max-width: 1340px) {
+  .mast .nav-list { -webkit-mask-image: none; mask-image: none; }
+  .mast .nav-list.is-scorre:not(.is-fine) {
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+            mask-image: linear-gradient(90deg, #000 82%, transparent);
+  }
+  .mast .nav-list.is-scorre:not(.is-inizio) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%);
+            mask-image: linear-gradient(90deg, transparent, #000 14%);
+  }
+  .mast .nav-list.is-scorre:not(.is-inizio):not(.is-fine) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 82%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 14%, #000 82%, transparent);
+  }
+}
+
+/* ── Il menu ─────────────────────────────────────────────────────────────── */
+html.menu-aperto { overflow: hidden; }
+
+.menu {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--ink);
+  overflow: hidden;
+}
+.menu::backdrop { background: transparent; }
+
+.menu-sheet {
+  position: absolute; inset: 0;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: calc(env(safe-area-inset-top) + 6px) max(var(--gutter), env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(var(--gutter), env(safe-area-inset-left));
+  background:
+    radial-gradient(120% 50% at 100% 0%, rgba(176, 138, 58, 0.10), transparent 60%),
+    radial-gradient(90% 40% at 0% 100%, rgba(7, 58, 66, 0.07), transparent 70%),
+    var(--bg);
+  opacity: 0; transform: translateY(-10px) scale(0.985); transform-origin: 100% 0;
+  transition: opacity 0.32s var(--ease), transform 0.42s var(--ease);
+}
+.menu.is-open .menu-sheet { opacity: 1; transform: none; }
+.menu-sheet > * { max-width: 560px; margin-inline: auto; }
+
+/* Le voci entrano una dopo l'altra, appena sfalsate */
+.menu-sheet > *, .menu-list li, .menu-evid li {
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
+  transition-delay: calc(var(--i, 0) * 28ms + 60ms);
+}
+.menu.is-open .menu-sheet > *, .menu.is-open .menu-list li, .menu.is-open .menu-evid li { opacity: 1; transform: none; }
+.menu-sheet > .menu-top { --i: 0; }
+.menu-sheet > .menu-cerca { --i: 1; }
+.menu-evid li:nth-child(1) { --i: 2; }
+.menu-evid li:nth-child(2) { --i: 3; }
+.menu-list li:nth-child(1) { --i: 4; }
+.menu-list li:nth-child(2) { --i: 5; }
+.menu-list li:nth-child(3) { --i: 6; }
+.menu-list li:nth-child(4) { --i: 7; }
+.menu-list li:nth-child(5) { --i: 8; }
+.menu-list li:nth-child(6) { --i: 9; }
+.menu-list li:nth-child(n+7) { --i: 10; }
+.menu-sheet > .menu-more { --i: 11; }
+.menu-sheet > .menu-foot { --i: 12; }
+/* Le intestazioni e le liste restano ferme: si muovono le singole voci */
+.menu-sheet > .menu-head, .menu-sheet > .menu-list, .menu-sheet > .menu-evid { opacity: 1; transform: none; transition: none; }
+
+/* Testa del foglio */
+.menu-top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.menu-brand { display: inline-flex; align-items: center; gap: 10px; font: 300 1.4rem/1 var(--ff-serif); color: var(--ink); }
+.menu-brand em { color: var(--gold); font-weight: 400; }
+.menu-brand svg { color: var(--gold); }
+.menu-close {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-right: -4px;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--glass);
+  color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.menu-close:active { transform: scale(0.92) rotate(90deg); border-color: var(--gold); }
+.menu-close:focus { outline: none; }
+.menu-close:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+/* Ricerca */
+.menu-cerca {
+  display: flex; align-items: center; gap: 12px;
+  height: 52px; margin-top: 8px; margin-bottom: 28px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--glass); color: var(--ink-3);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.menu-cerca:focus-within { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(176, 138, 58, 0.12); color: var(--gold-text); }
+.menu-cerca input {
+  flex: 1; min-width: 0; height: 100%; padding: 0;
+  border: 0; background: none; outline: none; -webkit-appearance: none; appearance: none;
+  font: 400 16px/1 var(--ff-sans); /* 16 px: sotto, Safari ingrandisce la pagina al tocco */
+  color: var(--ink);
+}
+.menu-cerca input::placeholder { color: var(--ink-3); opacity: 1; }
+.menu-cerca input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* Intestazioni di gruppo: maiuscoletto d'oro con filetto */
+.menu-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  font: 500 0.6rem/1 var(--ff-mono); letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-text);
+}
+.menu-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+/* In evidenza: due cartoncini */
+.menu-evid { list-style: none; margin: 0 auto 30px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-card {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  height: 100%; min-height: 132px; padding: 16px 14px 14px;
+  border-radius: 18px; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s var(--ease);
+}
+.menu-card:active { transform: scale(0.97); }
+.menu-card-ic { position: absolute; top: 16px; left: 14px; fill: currentColor; }
+.menu-card-t { font: 400 1.22rem/1.05 var(--ff-serif); }
+.menu-card-s { font: italic 400 0.86rem/1.2 var(--ff-serif); }
+.menu-nuovo {
+  position: absolute; top: 14px; right: 12px; padding: 4px 8px 3px; border-radius: 999px;
+  font: 600 0.5rem/1 var(--ff-sans); letter-spacing: 0.14em; text-transform: uppercase;
+  color: #3a140c; background: linear-gradient(135deg, #ffb39d, #ff9c80 50%, #ecc677);
+}
+/* Concerti in streaming: la sala buia color ottanio della pagina dei concerti */
+.menu-card--onda {
+  color: #f3eae5;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(226, 189, 110, 0.22), transparent 60%),
+    linear-gradient(160deg, #13555b 0%, #0b3a40 55%, #072a2f 100%);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 110, 0.35), 0 14px 28px -18px rgba(7, 42, 47, 0.8);
+}
+.menu-card--onda .menu-card-ic { color: #ff9c80; }
+.menu-card--onda .menu-card-s { color: #e2bd6e; }
+/* Programma di sala: il cartoncino color carta che si riceve in sala */
+.menu-card--prog {
+  color: var(--ink);
+  background: linear-gradient(160deg, #fffdf8, #f4ecdc);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 58, 0.45), 0 14px 28px -20px rgba(80, 60, 20, 0.5);
+}
+.menu-card--prog .menu-card-ic { color: var(--accent); }
+.menu-card--prog .menu-card-s { color: var(--gold-text); }
+.menu-card[aria-current="page"]::after { content: ""; position: absolute; inset: 4px; border: 1px solid #e2bd6e; border-radius: 14px; pointer-events: none; }
+
+/* Sezioni: in grande, numerate come i capitoli */
+.menu-list { list-style: none; margin: 0 auto; padding: 0; counter-reset: sez; }
+.menu-list li { counter-increment: sez; border-bottom: 1px solid var(--line-soft); }
+.menu-list a {
+  display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 2px;
+  color: var(--ink); -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s var(--ease), padding 0.25s var(--ease);
+}
+.menu-list a::before {
+  content: counter(sez, decimal-leading-zero);
+  flex: none; width: 22px; font: 500 0.64rem/1 var(--ff-mono); letter-spacing: 0.1em; color: var(--gold-text);
+}
+.menu-name { flex: 1; font: 400 1.72rem/1.1 var(--ff-serif); letter-spacing: -0.005em; }
+.menu-list a::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-right: 6px;
+  border-top: 1px solid var(--ink-3); border-right: 1px solid var(--ink-3); transform: rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+.menu-list a:active { padding-left: 8px; }
+.menu-list a:active::after { transform: translateX(3px) rotate(45deg); }
+/* Dove si è ora: corallo, in corsivo, con la losanga d'oro */
+.menu-list a[aria-current="page"] { color: var(--accent); }
+.menu-list a[aria-current="page"] .menu-name { font-style: italic; }
+.menu-list a[aria-current="page"]::after { border: 1px solid var(--gold); background: var(--gold); width: 6px; height: 6px; }
+
+/* Il resto della rivista, in piccolo */
+.menu-more { list-style: none; margin-top: 26px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.menu-more a {
+  display: flex; align-items: center; min-height: 46px;
+  font: 500 0.7rem/1.2 var(--ff-sans); letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-2);
+  border-bottom: 1px solid var(--line-soft);
+}
+.menu-more a[aria-current="page"] { color: var(--accent); }
+
+.menu-foot {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 34px;
+  font: 500 0.54rem/1.4 var(--ff-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); text-align: center;
+}
+.menu-foot svg { color: var(--gold); }
+
+/* Tema scuro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .menu-sheet {
+    background:
+      radial-gradient(120% 50% at 100% 0%, rgba(226, 189, 110, 0.10), transparent 60%),
+      radial-gradient(90% 40% at 0% 100%, rgba(127, 208, 211, 0.06), transparent 70%),
+      var(--bg);
+  }
+  :root:not([data-theme="light"]) .menu-card--prog {
+    color: var(--ink);
+    background: linear-gradient(160deg, rgba(243, 234, 229, 0.08), rgba(226, 189, 110, 0.06));
+    box-shadow: inset 0 0 0 1px rgba(226, 189, 110, 0.35);
+  }
+}
+
+/* Chi ha chiesto meno movimento: tutto compare subito */
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet, .menu-sheet > *, .menu-list li, .menu-evid li { transition: none; transform: none; }
+}
+
+/* Testata fissa del telefono: vetro un po' più pieno, il testo che scorre sotto non disturba la riga delle sezioni */
+@media (max-width: 720px) {
+  /* Fondo pieno, senza vetro sfocato: la sfocatura andava ricalcolata a ogni fotogramma
+     mentre la testata si muove, e sui telefoni meno recenti la dissolvenza scattava */
+  .mast { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Nomi brevi delle sezioni: solo sul telefono */
+.nav-b { display: none; }
+@media (max-width: 720px) { .nav-b { display: inline; } }
+
+/* Schermi stretti (iPhone SE e mini, 375 px): spaziatura più stretta, le sezioni restano su due righe */
+@media (max-width: 385px) {
+  .mast .nav-list { padding-inline: calc(var(--gutter) - 10px); }
+  .mast .nav-list a { padding: 0 6px; letter-spacing: 0.07em; font-size: 0.64rem; }
+  .mast .nav-list a::after { left: 6px; right: 6px; }
+}
+
+/* Link a un punto della pagina (#…): l'arrivo si ferma sotto la testata compatta, non dietro.
+   I margini propri delle schede dei concerti, pensati per la vecchia testata, si azzerano qui. */
+@media (max-width: 720px) {
+  html { scroll-padding-top: 148px; }
+  .onda-palco-sez, .onda-palco-cornice { scroll-margin-top: 0; }
+}
+@media (max-width: 359px) { html { scroll-padding-top: 184px; } }
+
+/* ── Testata che si fa da parte scorrendo (menu.js) ─────────────────────────
+   In giù sparisce in dissolvenza con un breve scivolamento, in su riappare.
+   È fissa e fuori dal flusso: muoverla non sposta mai la pagina. */
+@media (max-width: 720px) {
+  .mast {
+    /* Solo opacità e posizione: le anima il chip grafico da solo, fluide anche sui telefoni datati */
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s;
+    will-change: opacity, transform;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .mast.is-compact { box-shadow: 0 1px 0 var(--line-soft), 0 14px 30px -26px rgba(7, 42, 47, 0.55); }
+  .mast.is-nascosta {
+    opacity: 0; transform: translate3d(0, -24px, 0); visibility: hidden; pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.36s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.36s;
+  }
+  /* Il filo d'oro dell'avanzamento negli articoli resta, a testata nascosta */
+  .progress { top: env(safe-area-inset-top); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .mast, .mast.is-nascosta { transform: none; transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
+  .mast:not(.is-nascosta) { transition: opacity 0.2s linear, visibility 0s; }
+}
